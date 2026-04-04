@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { createUser, getUserByEmail } from "../model/userModel";
+import { createUser, getUserByEmail } from "../model/userModel.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "secretKey";
 

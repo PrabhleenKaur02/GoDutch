@@ -1,4 +1,4 @@
-import { pool } from "../config/db";
+import { pool } from "../config/db.js";
 
 export const createUser = async (name: string, email: string, password: string) => {
     const result = await pool.query(

@@ -1,5 +1,6 @@
-import { createFinanceRecord } from "../model/financeRecordModel";
+import { createFinanceRecord, getRecords } from "../model/financeRecordModel.js";
 
+// Post /records route logic for creating a new financial record
 export const createRecord = async (
     userId: number,
     type: string,
@@ -24,3 +25,38 @@ export const createRecord = async (
     return financeRecord;
 
 }
+
+// Get /records route logic for fetching financial records with filtering and pagination
+export const fetchRecords = async (
+    userId: number,
+    query: any
+) => {
+    const {
+        type,
+        category,
+        from,
+        to,
+        page = 1,
+        limit = 10
+    } = query;
+
+    const parsedLimit = Number(limit);
+    const parsedPage = Number(page);
+    const offset = (parsedPage - 1) * parsedLimit;
+
+    const result = await getRecords({
+        userId,
+        type,
+        category,
+        from,
+        to,
+        limit: parsedLimit,
+        offset
+    })
+
+    return {
+        ...result,
+        page: parsedPage,
+        limit: parsedLimit
+    }
+};

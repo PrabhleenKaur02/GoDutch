@@ -3,8 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-import userRoutes from "./routes/userRoutes";
-import recordsRoutes from "./routes/recordsRoute";
+import userRoutes from "./routes/userRoutes.js";
+import recordsRoutes from "./routes/recordsRoute.js";
 
 const app = express();
 
