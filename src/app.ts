@@ -5,6 +5,7 @@ dotenv.config();
 
 import userRoutes from "./routes/userRoutes.js";
 import recordsRoutes from "./routes/recordsRoute.js";
+import dashboardRoutes from "./routes/dashboardRoute.js";
 
 const app = express();
 
@@ -15,6 +16,9 @@ app.use('/api/users', userRoutes);
 
 // Mount records routes
 app.use('/api/records', recordsRoutes);
+
+// Mount dashboard routes
+app.use('/api/dashboard', dashboardRoutes);
 
 // testing home route
 app.get('/', (req: Request, res: Response) => {
