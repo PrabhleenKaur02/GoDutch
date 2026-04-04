@@ -31,32 +31,37 @@ export const fetchRecords = async (
     userId: number,
     query: any
 ) => {
-    const {
-        type,
-        category,
-        from,
-        to,
-        page = 1,
-        limit = 10
-    } = query;
+    try {
+        const {
+            type,
+            category,
+            from,
+            to,
+            page = 1,
+            limit = 10
+        } = query;
 
-    const parsedLimit = Number(limit);
-    const parsedPage = Number(page);
-    const offset = (parsedPage - 1) * parsedLimit;
+        const parsedLimit = Number(limit);
+        const parsedPage = Number(page);
+        const offset = (parsedPage - 1) * parsedLimit;
 
-    const result = await getRecords({
-        userId,
-        type,
-        category,
-        from,
-        to,
-        limit: parsedLimit,
-        offset
-    })
+        const result = await getRecords({
+            userId,
+            type,
+            category,
+            from,
+            to,
+            limit: parsedLimit,
+            offset
+        })
 
-    return {
-        ...result,
-        page: parsedPage,
-        limit: parsedLimit
+        return {
+            ...result,
+            page: parsedPage,
+            limit: parsedLimit
+        }
+    } catch (error) {
+        throw new Error('Failed to fetch records');
     }
+
 };

@@ -6,10 +6,12 @@ dotenv.config();
 import userRoutes from "./routes/userRoutes.js";
 import recordsRoutes from "./routes/recordsRoute.js";
 import dashboardRoutes from "./routes/dashboardRoute.js";
+import { errorHandler } from "./middleware/errorHandlingMiddleware.js"
 
 const app = express();
 
 app.use(express.json());
+app.use(errorHandler);
 
 // Mount user routes
 app.use('/api/users', userRoutes);

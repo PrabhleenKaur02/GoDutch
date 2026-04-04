@@ -2,12 +2,13 @@ import express from 'express';
 
 import { loginUser, registerUser } from '../controller/userController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
+import { roleType } from '../middleware/roleAccessMiddleware.js';
 
 
 const router = express.Router();
 
 // POST /register route
-router.post('/register', async (req, res) => {
+router.post('/register', async (req, res, next) => {
     try {
         const { name, email, password} = req.body;
 
@@ -19,16 +20,12 @@ router.post('/register', async (req, res) => {
             data: user
         })
     } catch (error: any) {
-        res.status(400).json({
-            success: false,
-            message: error.message
-        })
-        
+        next(error);
     }
 });
 
 // POST /login route
-router.post('/login', async(req, res) => {
+router.post('/login', async(req, res, next) => {
     try {
         const { email, password } = req.body;
 
@@ -40,15 +37,12 @@ router.post('/login', async(req, res) => {
             data
         })
     } catch (error: any) {
-        res.status(401).json({
-            success: false,
-            message: error.message
-        })
+        next(error);
     }
 })
 
-// Protected route
-router.get('/protected', authMiddleware, (req: any, res) => {
+// Protected route trial
+router.get('/me', authMiddleware, roleType('admin'), (req: any, res, next) => {
     res.status(200).json({
         success: true,
         message: 'This is a protected route',
@@ -56,8 +50,8 @@ router.get('/protected', authMiddleware, (req: any, res) => {
     });
 });
 
-// role based access control route
-router.get('/admin', authMiddleware, (req: any, res) => {
+// role based access control route trial
+router.get('/admin-test', authMiddleware, roleType('admin'), (req: any, res, next) => {
     res.status(200).json({
         success: true,
         message: 'This is an admin  route',
