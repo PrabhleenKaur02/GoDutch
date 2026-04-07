@@ -7,16 +7,18 @@
   "type": "module",
   "main": "app.ts",
   "scripts": {
+    "build": "tsc",
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
+    "start": "node dist/server.js",
     "dbtest": "tsx src/db/test.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "dotenv": "^17.4.0",
+    "dotenv": "^17.4.1",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
