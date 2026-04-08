@@ -1,10 +1,13 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 import { BadRequestError, UnauthorizedError } from '../utils/errors.js';
 import { createUser, getUserByEmail } from "../model/userModel.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "secretKey";
+const JWT_SECRET = process.env.JWT_SECRET!;
 
 // user registration logic used in the /register route
 export const registerUser = async (name: string, email: string, password: string) => {
@@ -25,7 +28,6 @@ export const registerUser = async (name: string, email: string, password: string
 // user login logic used in the /login route
 export const loginUser = async (email: string, password: string) => {
 
-    try {
         const user = await getUserByEmail(email);
 
         if (!user) {
@@ -51,7 +53,4 @@ export const loginUser = async (email: string, password: string) => {
                 role: user.role
             },
     };
-    } catch (error) {
-        throw new UnauthorizedError('Invalid email or password');
-    }
-};
+    };

@@ -3,16 +3,20 @@ import express from 'express';
 import { loginUser, registerUser } from '../controller/userController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { roleType } from '../middleware/roleAccessMiddleware.js';
+import { validateRequest } from '../middleware/validatorMiddleware.js';
+import { loginUserSchema, registerUserSchema } from '../validators/userSchema.js';
 
 
 const router = express.Router();
 
 // POST /register route
-router.post('/register', async (req, res, next) => {
+router.post('/register', validateRequest(registerUserSchema), async (req, res, next) => {
     try {
-        const { name, email, password} = req.body;
-
-        const user = await registerUser(name, email, password);
+        const user = await registerUser(
+            req.body.name,
+            req.body.email,
+            req.body.password
+        )
 
         res.status(201).json({
             success: true,
@@ -25,11 +29,12 @@ router.post('/register', async (req, res, next) => {
 });
 
 // POST /login route
-router.post('/login', async(req, res, next) => {
+router.post('/login', validateRequest(loginUserSchema) , async(req, res, next) => {
     try {
-        const { email, password } = req.body;
-
-        const data = await loginUser(email, password);
+        const data = await loginUser(
+            req.body.email,
+            req.body.password
+        );
 
         res.status(200).json({
             success: true,

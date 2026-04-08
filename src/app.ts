@@ -1,4 +1,7 @@
 import express, { Request, Response } from 'express';
+import swaggerUi from 'swagger-ui-express';
+
+import { swaggerSpec } from './config/swagger.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -11,7 +14,10 @@ import { errorHandler } from "./middleware/errorHandlingMiddleware.js"
 const app = express();
 
 app.use(express.json());
-app.use(errorHandler);
+
+// Serve Swagger documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 
 // Mount user routes
 app.use('/api/users', userRoutes);
@@ -26,5 +32,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.get('/', (req: Request, res: Response) => {
     res.send('API is running...');
 });
+
+app.use(errorHandler);
 
 export default app;

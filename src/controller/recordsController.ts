@@ -1,26 +1,22 @@
-import { createFinanceRecord, getRecords } from "../model/financeRecordModel.js";
+import { z } from "zod";
+
+import { createRecordSchema } from "../validators/recordSchema.js"
+import { createRecord, getRecords, updateRecord, deleteRecord, getRecordById } from "../model/recordModel.js";
+import { NotFoundError } from "../utils/errors.js";
+
+type CreateRecordInput = z.infer<typeof createRecordSchema>;
 
 // Post /records route logic for creating a new financial record
-export const createRecord = async (
+export const createFinancialRecord = async (
     userId: number,
-    type: string,
-    category: string,
-    amount: number,
-    description: string
+    data: CreateRecordInput
 ) => {
-    if (!['income', 'expense'].includes(type)) {
-        throw new Error('Invalid record type');
-    }
-
-    if (amount <= 0) {
-        throw new Error('Amount must be greater than zero');
-    }
-    const financeRecord = await createFinanceRecord(
+    const financeRecord = await createRecord(
         userId,
-        type,
-        category,
-        amount,
-        description
+        data.type,
+        data.category,
+        data.amount,
+        data.description
     );
     return financeRecord;
 
@@ -65,3 +61,46 @@ export const fetchRecords = async (
     }
 
 };
+
+// GET /records/:id route logic for fetching a single financial record by ID
+export const fetchRecordById = async (
+    recordId: number, 
+    userId: number
+) => {
+    const record = await getRecordById(recordId, userId);
+
+    if (!record) {
+        throw new NotFoundError('Record not found');
+    }
+
+    return record;
+}
+
+// PUT /records/:id route logic for updating a financial record
+export const updateFinancialRecord = async (
+    id: number,
+    userId: number,
+    updates: any
+) => {
+    const record = await updateRecord(id, userId, updates);
+
+    if (!record) {
+        throw new NotFoundError('Record not found');
+    }
+    return record;
+}
+
+// DELETE /records/:id route logic for deleting a financial record
+export const deleteFinancialRecord = async (
+    id: number, 
+    userId: number
+) => {
+    const record = await deleteRecord(id, userId);
+
+    if (!record) {
+        throw new NotFoundError('Record not found');
+        } 
+        else {
+        return record;
+    }
+}

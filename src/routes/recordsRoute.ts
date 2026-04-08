@@ -1,10 +1,26 @@
 import express from "express";
+import { z } from "zod";
 
-import { createRecord, fetchRecords } from "../controller/recordsController.js";
+import { createFinancialRecord, 
+        deleteFinancialRecord, 
+        fetchRecordById, 
+        fetchRecords, 
+        updateFinancialRecord } from "../controller/recordsController.js";
 import { authMiddleware, AuthRequest } from "../middleware/authMiddleware.js";
 import { roleType } from "../middleware/roleAccessMiddleware.js";
+import { NotFoundError } from "../utils/errors.js";
+import { createRecordSchema, updateRecordSchema } from "../validators/recordSchema.js";
+import { validateRequest } from "../middleware/validatorMiddleware.js";
+
 
 const router = express.Router();
+
+const idParamSchema = z.object({
+    id: z.string().regex(/^\d+$/, 
+    { message: 'Invalid ID format'})
+    });
+
+
 
 // fetch records w/ pagination and filtering
 router.get("/", authMiddleware, async (req: AuthRequest, res) => {
@@ -27,19 +43,44 @@ router.get("/", authMiddleware, async (req: AuthRequest, res) => {
     }
 })
 
+// fetch single user record
+router.get("/:id", authMiddleware, validateRequest(idParamSchema), async (req: AuthRequest, res) => {
+    try {
+        const record = await fetchRecordById(
+            Number(req.params.id),
+            req.user!.id
+        )
+
+        res.json({
+            success: true,
+            data: record,
+            message: 'Record fetched successfully'
+        })
+        } catch (error) {
+            if (error instanceof NotFoundError) {
+                res.status(404).json({
+                    success: false,
+                    message: error.message
+                })
+            } else {
+                res.status(500).json({
+                    success: false,
+                    message: 'An error occurred while fetching the record'
+                })
+            }
+        }
+})
+
 // Create records w/ access control to admin and analyst
-router.post("/", authMiddleware, roleType('admin', 'analyst'), 
+router.post("/", authMiddleware, roleType('admin', 'analyst'), validateRequest(createRecordSchema),
 async (req: AuthRequest, res) => {
     try {
-        const { type, category, amount, description} = req.body;
+        const data = createRecordSchema.parse(req.body)
 
-        const record = await createRecord(
+        const record = await createFinancialRecord(
             req.user!.id,
-            type,
-            category,
-            amount,
-            description
-        );
+            data
+        )
 
         res.status(201).json({
             success: true,
@@ -54,5 +95,68 @@ async (req: AuthRequest, res) => {
         })
     }
 });
+
+// update financial records
+router.put("/:id", authMiddleware, roleType('admin', 'analyst'), validateRequest(updateRecordSchema) ,
+async (req: AuthRequest, res) => {
+    try {
+        const record = await updateFinancialRecord(
+            Number(req.params.id),
+            req.user!.id,
+            req.body
+        )
+
+        res.json({
+            success: true,
+            data: record,
+            message: 'Record updated successfully'
+        })
+    } catch (error) {
+        if (error instanceof NotFoundError) {
+            res.json({
+                success: false,
+                message: error.message
+            })
+        } else {
+            res.status(500).json({
+                success: false,
+                message: 'An error occurred while updating the record'
+            
+            })
+        }
+    }
+}
+)
+
+// delete records
+router.delete("/:id", authMiddleware, roleType('admin', 'analyst'), async (req: AuthRequest, res) => {
+    try {
+        const record = await deleteFinancialRecord(
+            Number(req.params.id),
+            req.user!.id
+        )
+
+        res.json({
+            success: true,
+            data: record,
+            message: 'Record deleted successfully'
+        })
+
+    }
+    catch (error) {
+        if (error instanceof NotFoundError) {
+            res.json({
+                success: false,
+                message: error.message
+            })
+        } else {
+            res.json({
+                success: false,
+                message: 'An error occurred while deleting the record'
+            })  
+        }
+    }
+})
+
 
 export default router;
